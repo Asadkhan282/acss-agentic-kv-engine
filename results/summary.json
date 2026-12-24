@@ -365,5 +365,47 @@
     "antenna_pins": 0,
     "magic_drc_errors": 0,
     "netgen_lvs": "clean"
+  },
+  "v4_pcie_offload_bench": {
+    "model_geometry": "Qwen/Qwen2.5-7B-Instruct (PAGE_TOKENS=16)",
+    "gpu": "NVIDIA Tesla T4 (Kaggle)",
+    "results": [
+      {
+        "pages": 1,
+        "h2d_fp16_ms": 0.078,
+        "h2d_kv4_ms": 0.031,
+        "h2d_speedup": 2.53,
+        "d2h_fp16_ms": 0.071,
+        "d2h_kv4_ms": 0.028,
+        "d2h_speedup": 2.56
+      },
+      {
+        "pages": 8,
+        "h2d_fp16_ms": 0.599,
+        "h2d_kv4_ms": 0.227,
+        "h2d_speedup": 2.65,
+        "d2h_fp16_ms": 0.561,
+        "d2h_kv4_ms": 0.211,
+        "d2h_speedup": 2.65
+      },
+      {
+        "pages": 32,
+        "h2d_fp16_ms": 2.386,
+        "h2d_kv4_ms": 0.897,
+        "h2d_speedup": 2.66,
+        "d2h_fp16_ms": 2.234,
+        "d2h_kv4_ms": 0.839,
+        "d2h_speedup": 2.66
+      },
+      {
+        "pages": 64,
+        "h2d_fp16_ms": 4.758,
+        "h2d_kv4_ms": 1.781,
+        "h2d_speedup": 2.67,
+        "d2h_fp16_ms": 4.465,
+        "d2h_kv4_ms": 1.675,
+        "d2h_speedup": 2.67
+      }
+    ]
   }
 }

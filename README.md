@@ -125,3 +125,11 @@ results/     # Verified metrics summary (summary.json)
 
 ### Phase 4 Update — `kv_run10_9of9_clean` (Full 9/9 Corner Timing Closure)
 Fixing `constraints.sdc` to reference `$::env(CLOCK_PERIOD)` with `CLOCK_PERIOD=21.0 ns` (`47.6 MHz` worst-case SS, zero RTL changes) closes timing cleanly across every corner: **0 setup violations (9/9 corners)**, **0 hold violations (9/9 corners)**, `31,580.3 µm²` stdcell area, **0 Antenna**, **0 Magic DRC**, and **Netgen LVS clean**.
+
+### v4 — Pinned-Memory PCIe H2D/D2H Offload (Qwen2.5-7B-Instruct Geometry, Tesla T4)
+| Pages (16 tok/pg) | H2D (FP16 -> KV4) | Speedup | D2H (FP16 -> KV4) | Speedup |
+|---|---|---|---|---|
+| 1 | 0.078 -> 0.031 ms | 2.53x | 0.071 -> 0.028 ms | 2.56x |
+| 8 | 0.599 -> 0.227 ms | 2.65x | 0.561 -> 0.211 ms | 2.65x |
+| 32 | 2.386 -> 0.897 ms | 2.66x | 2.234 -> 0.839 ms | 2.66x |
+| 64 | 4.758 -> 1.781 ms | 2.67x | 4.465 -> 1.675 ms | 2.67x |
