@@ -58,6 +58,15 @@ Initial per-token K/V quantization collapsed PPL (`1064.41`). Isolating K-only v
 | `kv4_out32_Kch_Vtok_r4.0` | K-ch / V-tok | `2.2633` | `2.667×` | `3.501×` |
 | `kv4_out32_Kch_Vtok_r4.0_mean0` | K-ch / V-tok + mean0 | **`2.1753`** (`+0.0226`) | `2.667×` | `3.501×` |
 
+
+**Streaming prefill-only evaluation (`K-ch / V-tok + mean0`, tail `<32` kept FP16):** even after fixing the K-channel axis, `naive_fp4` still collapses long-context retrieval (`NIAH 0/6`), while `KV4-Outlier-32` matches FP16 identically on both `NIAH` (`5/6`) and `ToolJSON` (`0.600`):
+
+| Configuration | PPL | NIAH | ToolJSON | Latency | out/grp | HW Comp | SW Comp |
+|---|---|---|---|---|---|---|---|
+| `fp16_baseline` | `2.3599` | **`5/6`** | **`0.600`** | `51.5 ms/tok` | `0.0000` | `1.000×` | `1.000×` |
+| `naive_fp4_Kch_Vtok` | `2.6037` | `0/6` | `0.600` | `53.2 ms/tok` | `0.0000` | `3.556×` | `3.556×` |
+| `kv4_out32_Kch_Vtok_r4.0_mean0` | **`2.3897`** (`+0.0298`) | **`5/6`** | **`0.600`** | `54.3 ms/tok` | `0.6185` | `2.667×` | `3.183×` |
+
 ### Phase 4 — RTL Verification & SKY130A GDSII (`hw/`)
 - **Cocotb 1.9.2 + Verilator 5.020** (final 4-lane tapeout RTL & 32-lane baseline): `32/32` KV4 packets bit-exact, `32/32` sparse masks exact (`214` vs `512` cycles, **`2.393×`** avg cycle speedup, `0.13 s` real time).
 - **Architecture Refactor (32-lane → 4-lane time-multiplexed `e2m1_lane`)**: mux before decode cut stdcell count **3.09×** and stdcell area **3.65×**, bringing full 78-stage OpenLane 2 runtime down to **`0:06:20`**.
