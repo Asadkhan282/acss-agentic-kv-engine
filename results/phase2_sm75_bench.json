@@ -1,0 +1,51 @@
+{
+  "gpu": "Tesla T4",
+  "compute_cap": [
+    7,
+    5
+  ],
+  "shape": {
+    "B": 1,
+    "H": 32,
+    "N_CTX": 4096,
+    "D": 64
+  },
+  "sweeps": [
+    {
+      "pattern": "100%_dense",
+      "active_fraction": 1.0,
+      "best_ms": 0.6394,
+      "num_warps": 2,
+      "num_stages": 2,
+      "speedup_vs_dense": 1.0,
+      "effective_bw_gbps": 52.48
+    },
+    {
+      "pattern": "50%_active",
+      "active_fraction": 0.5,
+      "best_ms": 0.3676,
+      "num_warps": 2,
+      "num_stages": 1,
+      "speedup_vs_dense": 1.739,
+      "effective_bw_gbps": 45.63
+    },
+    {
+      "pattern": "25%_active",
+      "active_fraction": 0.25,
+      "best_ms": 0.1049,
+      "num_warps": 2,
+      "num_stages": 2,
+      "speedup_vs_dense": 6.093,
+      "effective_bw_gbps": 79.94
+    },
+    {
+      "pattern": "12.5%_active",
+      "active_fraction": 0.125,
+      "best_ms": 0.0496,
+      "num_warps": 2,
+      "num_stages": 1,
+      "speedup_vs_dense": 12.89,
+      "effective_bw_gbps": 84.56
+    }
+  ]
+}
