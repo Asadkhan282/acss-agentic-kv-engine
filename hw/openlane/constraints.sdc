@@ -1,4 +1,4 @@
-create_clock -name clk_i -period 20.0 [get_ports clk_i]
+create_clock -name clk_i -period $::env(CLOCK_PERIOD) [get_ports clk_i]
 set_clock_uncertainty 0.25 [get_clocks clk_i]
 set non_clk_inputs [all_inputs]
 set clk_idx [lsearch $non_clk_inputs [get_ports clk_i]]

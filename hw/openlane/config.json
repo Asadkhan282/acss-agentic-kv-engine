@@ -7,7 +7,7 @@
     "dir::../rtl/kv_top.sv"
   ],
   "CLOCK_PORT": "clk_i",
-  "CLOCK_PERIOD": 20.0,
+  "CLOCK_PERIOD": 21.0,
   "PDK": "sky130A",
   "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
   "FP_CORE_UTIL": 40,

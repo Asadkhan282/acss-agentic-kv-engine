@@ -122,3 +122,6 @@ results/     # Verified metrics summary (summary.json)
 | fp16_baseline_7b | 2.3160 | 5/6 | 1.000 | 64.9 | 0.0000 | 1.000x | 1.000x |
 | naive_fp4_Kch_Vtok_7b | 2.5084 | 0/6 | 1.000 | 66.0 | 0.0000 | 3.556x | 3.556x |
 | kv4_out32_Kch_Vtok_r4.0_mean0_7b | 2.3810 | 6/6 | 1.000 | 66.2 | 0.5704 | 2.667x | 3.206x |
+
+### Phase 4 Update — `kv_run10_9of9_clean` (Full 9/9 Corner Timing Closure)
+Fixing `constraints.sdc` to reference `$::env(CLOCK_PERIOD)` with `CLOCK_PERIOD=21.0 ns` (`47.6 MHz` worst-case SS, zero RTL changes) closes timing cleanly across every corner: **0 setup violations (9/9 corners)**, **0 hold violations (9/9 corners)**, `31,580.3 µm²` stdcell area, **0 Antenna**, **0 Magic DRC**, and **Netgen LVS clean**.

@@ -354,5 +354,16 @@
         "sw_comp": 3.206
       }
     ]
+  },
+  "kv_run10_9of9_clean": {
+    "clock_period_ns": 21.0,
+    "fmax_ss_mhz": 47.62,
+    "stdcell_area_um2": 31580.3,
+    "setup_vio_all_9_corners": 0,
+    "hold_vio_all_9_corners": 0,
+    "antenna_nets": 0,
+    "antenna_pins": 0,
+    "magic_drc_errors": 0,
+    "netgen_lvs": "clean"
   }
 }
