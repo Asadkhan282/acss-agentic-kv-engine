@@ -212,5 +212,34 @@
       "netgen_lvs": "passed_unique_match",
       "runtime": "0:06:20"
     }
+  },
+  "v2_triton_packed_kv_cache": {
+    "gpu": "NVIDIA Tesla T4 x2 (sm_75)",
+    "vram_4096_fp16_mb": 117.44,
+    "vram_4096_kv4_no_mean_mb": 44.04,
+    "vram_4096_kv4_no_mean_ratio": 2.667,
+    "vram_4096_kv4_with_k_mean_mb": 45.88,
+    "vram_4096_kv4_with_k_mean_ratio": 2.56,
+    "pack_28l_ms": 242.71,
+    "steady_state_triton_unpack_28l_ms": 8.45,
+    "out_per_grp_4096": 0.4401,
+    "niah": [
+      {
+        "name": "fp16_baseline",
+        "niah": "5/6",
+        "ms_per_tok": 61.4,
+        "stored_kv_mb": 21.45,
+        "fp16_kv_mb": 21.45,
+        "reduction_x": 1.0
+      },
+      {
+        "name": "triton_packed_kv4_out32",
+        "niah": "5/6",
+        "ms_per_tok": 74.6,
+        "stored_kv_mb": 8.48,
+        "fp16_kv_mb": 21.45,
+        "reduction_x": 2.529
+      }
+    ]
   }
 }

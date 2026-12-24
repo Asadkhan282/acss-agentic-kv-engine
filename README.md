@@ -85,6 +85,13 @@ Initial per-token K/V quantization collapsed PPL (`1064.41`). Isolating K-only v
 | Total power (`nom_tt`, 50 MHz) | — | **`7.256 mW`** |
 | Antenna / Magic DRC / Netgen LVS | — | **`0` / `0` / Clean** (KLayout DRC skipped) |
 
+
+### v2 — Real Packed Triton KV4 VRAM Benchmark (`Qwen2.5-1.5B`, Tesla T4×2)
+Actual packed 24 B/group GPU storage (`16B` nibbles + `2B` FP16 scale + `6B` outlier slots) unpacked via `@triton.jit`:
+- **4K context KV VRAM (28L, `Hkv=2`, `D=128`):** `117.44 MB` FP16 → **`44.04 MB`** (`2.667×`, no mean) / **`45.88 MB`** (`2.560×`, +K mean).
+- **Steady-state Triton unpack (28L, `N_CTX=4096`):** **`8.45 ms`** (`0.30 ms/layer`, `0.4401` out/grp).
+- **End-to-end NIAH:** `fp16_baseline` `5/6` (`61.4 ms/tok`, `21.45 MB`) vs `triton_packed_kv4_out32` **`5/6`** (`74.6 ms/tok`, **`8.48 MB`**, **`2.529×`** real reduction).
+
 ## Repository Structure
 
 ```text
