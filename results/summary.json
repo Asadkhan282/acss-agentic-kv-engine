@@ -407,5 +407,38 @@
         "d2h_speedup": 2.67
       }
     ]
+  },
+  "v5_async_prefetch": {
+    "compute_ms": 1.996,
+    "gpu": "NVIDIA Tesla T4 (Kaggle)",
+    "results": [
+      {
+        "pages": 16,
+        "fp16_seq_ms": 2.971,
+        "fp16_async_ms": 1.4,
+        "kv4_seq_ms": 1.839,
+        "kv4_async_ms": 1.554,
+        "speedup_vs_fp16_seq": 1.91,
+        "kv4_hidden_pct": 100.0
+      },
+      {
+        "pages": 32,
+        "fp16_seq_ms": 3.315,
+        "fp16_async_ms": 2.512,
+        "kv4_seq_ms": 1.913,
+        "kv4_async_ms": 1.375,
+        "speedup_vs_fp16_seq": 2.41,
+        "kv4_hidden_pct": 100.0
+      },
+      {
+        "pages": 64,
+        "fp16_seq_ms": 5.631,
+        "fp16_async_ms": 4.882,
+        "kv4_seq_ms": 2.664,
+        "kv4_async_ms": 1.902,
+        "speedup_vs_fp16_seq": 2.96,
+        "kv4_hidden_pct": 100.0
+      }
+    ]
   }
 }
