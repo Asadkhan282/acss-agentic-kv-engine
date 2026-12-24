@@ -1,5 +1,7 @@
 # acss-agentic-kv-engine
 
+**[Technical Paper (PDF)](docs/acss_agentic_kv_engine_paper.pdf)** · **[Release v1.0.0 (`kv_top.gds`)](https://github.com/Asadkhan282/acss-agentic-kv-engine/releases/tag/v1.0.0)**
+
 ![kv_top SKY130A GDSII layout](docs/kv_top_sky130.png)
 
 Full-stack open-source engineering repo addressing three bottlenecks in **agentic AI inference & long-context scaling**:
