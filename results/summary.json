@@ -1,0 +1,108 @@
+{
+  "project": "acss-agentic-kv-engine",
+  "status": "phase1_to_phase4_complete",
+  "phase1_spec": {
+    "format": "KV4-Outlier-32",
+    "hw_packet_bits": 192,
+    "hw_packet_bytes": 24,
+    "hw_compression_vs_fp16": 2.667,
+    "sw_sparse_bytes_per_group": [18.25, 21.25, 24.25],
+    "unit_tests_passed": "6/6",
+    "exhaustive_e2m1_fp16_pairs_tested": 253952,
+    "exhaustive_e2m1_fp16_mismatches": 0,
+    "dual_outlier_stress_mse": {
+      "naive_fp4": 0.181703,
+      "kv4_outlier32": 0.000576
+    },
+    "golden_vectors": {
+      "kv4_count": 32,
+      "outlier_histogram": {"0": 19, "1": 9, "2": 4},
+      "tree_mask_count": 32,
+      "mean_active_tiles_per_window": 6.6875
+    }
+  },
+  "phase2_sw_sm75": {
+    "gpu": "NVIDIA Tesla T4 (sm_75)",
+    "unit_tests_passed": "3/3",
+    "triton_packer_bit_exact": "128/128",
+    "sparse_decode_max_abs_err": 0.0,
+    "paged_cache_sim": {
+      "sessions": 8,
+      "turns_per_session": 6,
+      "hot_cap_pages": 64,
+      "total_logical_tokens": 29184,
+      "prefix_hit_tokens": 25728,
+      "prefix_hit_rate": 0.881578947368421,
+      "hot_hits": 1140,
+      "cold_promotions": 468,
+      "hot_evictions_to_cold": 620,
+      "cold_drops": 0,
+      "peak_hot_pages": 64,
+      "peak_cold_pages": 152
+    },
+    "sparse_decode_sweep_b1_h32_n4096_d64": [
+      {"density": "100%_dense", "mask": "0xFFFF", "ms": 0.8055, "speedup": 1.0, "gbps": 41.66},
+      {"density": "50%_active", "mask": "0x5555", "ms": 0.3063, "speedup": 2.63, "gbps": 54.77},
+      {"density": "25%_active", "mask": "0x1111", "ms": 0.1335, "speedup": 6.034, "gbps": 62.84},
+      {"density": "12.5%_active", "mask": "0x0101", "ms": 0.0651, "speedup": 12.373, "gbps": 64.42}
+    ]
+  },
+  "phase3_llm_eval": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "gpu": "NVIDIA Tesla T4",
+    "initial_k_tok_v_tok": {
+      "fp16": {"ppl": 2.1527, "niah": "6/6", "tool_json": 0.8, "ms_per_tok": 38.3},
+      "naive_fp4": {"ppl": 1067.6162, "niah": "0/6", "tool_json": 0.0, "ms_per_tok": 59.4, "hw_comp": 3.556, "sw_comp": 3.556},
+      "kv4_outlier32": {"ppl": 1064.4139, "niah": "0/6", "tool_json": 0.0, "ms_per_tok": 58.4, "hw_comp": 2.667, "sw_comp": 3.488}
+    },
+    "axis_fix_k_channel_v_token": {
+      "fp16_baseline": {"ppl": 2.1527, "hw_comp": 1.0, "sw_comp": 1.0},
+      "naive_fp4_Kch_Vtok": {"ppl": 2.2083, "outliers_per_group": 0.0, "hw_comp": 3.556, "sw_comp": 3.556},
+      "kv4_out32_Kch_Vtok_r4.0": {"ppl": 2.2633, "outliers_per_group": 0.01, "hw_comp": 2.667, "sw_comp": 3.501},
+      "kv4_out32_Kch_Vtok_r2.5": {"ppl": 2.2553, "outliers_per_group": 0.048, "hw_comp": 2.667, "sw_comp": 3.48},
+      "kv4_out32_Kch_Vtok_r4.0_mean0": {"ppl": 2.1753, "delta_ppl_vs_fp16": 0.0226, "outliers_per_group": 0.01, "hw_comp": 2.667, "sw_comp": 3.501}
+    }
+  },
+  "phase4_hw_sky130": {
+    "pdk": "sky130A",
+    "std_cell_library": "sky130_fd_sc_hd",
+    "flow": "OpenLane 2 (Nix native)",
+    "cocotb_verilator_32lane": {
+      "kv4_packets_bit_exact": "32/32",
+      "sparse_masks_exact": "32/32",
+      "cycles_sparse_vs_dense": "214 vs 512",
+      "avg_cycle_speedup": 2.393
+    },
+    "synth_32lane_kv_run3": {
+      "stdcell_count": 12186,
+      "stdcell_area_um2": 115309.3408
+    },
+    "signoff_4lane_kv_run5_signoff": {
+      "clock_period_ns": 20.0,
+      "stdcell_count": 3949,
+      "stdcell_area_um2": 31591.5,
+      "die_area_um2": 81244.7,
+      "core_area_um2": 71608.7,
+      "utilization": 0.441169,
+      "wirelength_um": 98364,
+      "tt_setup_wns_ns": 10.10312750945105,
+      "tt_fmax_mhz_approx": 101.0,
+      "ss_setup_wns_ns": -0.05909584100451206,
+      "ss_setup_vio_count": 1,
+      "ss_fmax_mhz_approx": 49.85,
+      "ff_hold_wns_ns": 0.1173082220121927,
+      "hold_vio_count": 0,
+      "max_slew_vio_count_ss_only": 9,
+      "max_cap_vio_count_ss_only": 1,
+      "power_total_w": 0.007255851291120052,
+      "power_internal_w": 0.0034466146025806665,
+      "power_switching_w": 0.003809202229604125,
+      "power_leakage_w": 3.461693509621e-08,
+      "antenna_violations": 0,
+      "magic_drc_errors": 0,
+      "klayout_drc": "skipped",
+      "netgen_lvs": "passed_unique_match",
+      "runtime": "0:06:20"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+# acss-agentic-kv-engine
+
+Full-stack open-source engineering repo addressing three bottlenecks in **agentic AI inference & long-context scaling**:
+
+1. **Capacity + Bandwidth Wall** — Paged KV-cache manager with prefix sharing and HBM-hot / CPU-cold LRU tiering.
+2. **Irregular Compute** — Fused OpenAI Triton sparse/tree-attention decode kernel skipping masked blocks at runtime, paired with a synthesizable SystemVerilog irregular-mask scheduler.
+3. **Sub-4-Bit Accuracy Tails** — Bit-exact `KV4-Outlier-32` quantization format verified across Python spec, GPU Triton kernels, a real 1.5B LLM (`Qwen/Qwen2.5-1.5B-Instruct`), Cocotb+Verilator RTL simulation, and SKY130 GDSII via OpenLane 2.
+
+All benchmarks below are **measured** on free/open-source tooling (Kaggle Tesla T4 `sm_75`, Verilator 5.020 + Cocotb 1.9.2, Yosys 0.46, OpenLane 2 + SKY130A).
+
+## `KV4-Outlier-32` Hardware Packet (192-bit / 24 B, little-endian)
+
+Each group of 32 FP16 elements encodes to:
+
+| Bit Range | Bytes | Field | Description |
+|---|---|---|---|
+| `[127:0]` | `0..15` | `4 × uint32` | 32 × 4-bit FP4 E2M1 nibbles (element `i` at `[4i+3:4i]`) |
+| `[143:128]` | `16..17` | `scale_fp16` | Abs-max scale over non-outliers only, rounded to FP16 before quantizing |
+| `[151:144]` | `18` | `meta0` | `{valid0[7], 2'b00, idx0[4:0]}` |
+| `[167:152]` | `19..20` | `val0_fp16` | Sparse outlier 0 (exact FP16) |
+| `[175:168]` | `21` | `meta1` | `{valid1[7], 2'b00, idx1[4:0]}` |
+| `[191:176]` | `22..23` | `val1_fp16` | Sparse outlier 1 (exact FP16) |
+
+- **Fixed HW compression**: `24 B / group` (**2.667×** vs FP16 `64 B / group`).
+- **SW sparse compression**: `18 B` base + `3 B / outlier` + `2-bit` header (`18.25 / 21.25 / 24.25 B / group`).
+- **Multiplier-free E2M1 × FP16 decode**: Shift-add single-RNE hardware math exhaustively verified across `31,744 scales × 8 magnitudes = 253,952` pairs (**0 mismatches**).
+
+## Verified Results Summary
+
+### Phase 1 — Golden Spec (`spec/`)
+- Unit tests: **6/6 passed** (`kv4_outlier32.py`, `tree_mask.py`, `gen_golden_vectors.py`, `test_spec.py`).
+- Synthetic dual-outlier stress (`64 × 32`, `N(0, 0.25)` + `+20.0` / `-18.0`): `naive_fp4` MSE **`0.181703`** vs `kv4_outlier32` MSE **`0.000576`** (~**315×** lower MSE).
+- Golden vectors: 32 KV4 packets (outlier histogram `0: 19, 1: 9, 2: 4`), 32 tree masks (`mean_active_tiles_per_window = 6.6875`).
+
+### Phase 2 — Triton Kernels & Paged KV Manager (`sw/`, Kaggle Tesla T4 `sm_75`)
+- Unit tests: **3/3 passed** — Triton packer bit-exact (`128/128` groups), sparse decode exact (`max_abs_err = 0.000000`).
+- Paged prefix-cache trace (`8 sessions × 6 turns`, `hot_cap = 64`): `29,184` logical tokens, `25,728` hits (**`88.16%`** prefix hit rate), `1,140` hot hits, `468` cold promotions, `620` evictions to cold, `0` cold drops.
+- Sparse Triton decode sweep (`B=1, H=32, N_CTX=4096, D=64`):
+
+| Density | Mask | Latency | Speedup | Bandwidth |
+|---|---|---|---|---|
+| `100%` dense | `0xFFFF` | `0.8055 ms` | `1.00×` | `41.66 GB/s` |
+| `50%` active | `0x5555` | `0.3063 ms` | `2.63×` | `54.77 GB/s` |
+| `25%` active | `0x1111` | `0.1335 ms` | `6.03×` | `62.84 GB/s` |
+| `12.5%` active | `0x0101` | `0.0651 ms` | **`12.37×`** | `64.42 GB/s` |
+
+### Phase 3 — Real LLM Evaluation (`eval/`, `Qwen/Qwen2.5-1.5B-Instruct`, Tesla T4)
+Initial per-token K/V quantization collapsed PPL (`1064.41`). Isolating K-only vs V-only proved `V` degraded PPL by only `+0.006` while `K` carried the outliers along the channel axis. Switching to **per-channel `K` (along `Seq`) + per-token `V` (along `HeadDim`)** with zero RTL change dropped PPL **489×**:
+
+| Configuration | Layout | PPL | HW Comp | SW Comp |
+|---|---|---|---|---|
+| `fp16` baseline | — | **`2.1527`** | `1.000×` | `1.000×` |
+| `naive_fp4` | K-tok / V-tok | `1067.6162` | `3.556×` | `3.556×` |
+| `kv4_outlier32` | K-tok / V-tok | `1064.4139` | `2.667×` | `3.488×` |
+| `naive_fp4_Kch_Vtok` | K-ch / V-tok | `2.2083` | `3.556×` | `3.556×` |
+| `kv4_out32_Kch_Vtok_r4.0` | K-ch / V-tok | `2.2633` | `2.667×` | `3.501×` |
+| `kv4_out32_Kch_Vtok_r4.0_mean0` | K-ch / V-tok + mean0 | **`2.1753`** (`+0.0226`) | `2.667×` | `3.501×` |
+
+### Phase 4 — RTL Verification & SKY130A GDSII (`hw/`)
+- **Cocotb 1.9.2 + Verilator 5.020** (32-lane baseline): `32/32` KV4 packets bit-exact, `32/32` sparse masks exact (`214` vs `512` cycles, **`2.393×`** avg cycle speedup).
+- **Architecture Refactor (32-lane → 4-lane time-multiplexed `e2m1_lane`)**: mux before decode cut stdcell count **3.09×** and stdcell area **3.65×**, bringing full 78-stage OpenLane 2 runtime down to **`0:06:20`**.
+
+| Metric | `kv_run3` (32-lane synth only) | `kv_run5_signoff` (4-lane GDSII) |
+|---|---|---|
+| Stdcell count | `12,186` | **`3,949`** |
+| Stdcell area | `115,309.34 µm²` | **`31,591.5 µm²`** |
+| Die / Core area | — | `81,244.7` / `71,608.7 µm²` |
+| Utilization | — | `44.12%` |
+| Routed wirelength | — | `98,364 µm` |
+| `nom_tt_025C_1v80` setup WNS | — | **`+10.103 ns`** (Fmax ≈ **101.0 MHz**) |
+| `max_ss_100C_1v60` setup WNS | — | `-0.059 ns` (`1` vio, Fmax ≈ `49.85 MHz`) |
+| `min_ff_n40C_1v95` hold WNS | — | **`+0.117 ns`** (`0` violations all 9 corners) |
+| Max slew / Max cap (`ss_100C_1v60` only) | — | `9` / `1` (`0` in other 7 corners) |
+| Total power (`nom_tt`, 50 MHz) | — | **`7.256 mW`** |
+| Antenna / Magic DRC / Netgen LVS | — | **`0` / `0` / Clean** (KLayout DRC skipped) |
+
+## Repository Structure
+
+```text
+spec/        # KV4-Outlier-32 reference codec, tree mask scheduler, RTL .hex vectors
+sw/          # Fused Triton packer & sparse decode kernel, sm_75 autotuner, paged KV manager
+eval/        # Qwen2.5-1.5B-Instruct DynamicCache quantization & PPL/NIAH/ToolJSON harness
+hw/rtl/      # Synthesizable SystemVerilog (kv_unpack_fp4, sparse_mask_sched, kv_page_lru, kv_top)
+hw/dv/       # Cocotb 1.9.2 + Verilator 5.020 testbench
+hw/openlane/ # OpenLane 2 SKY130A config.json, constraints.sdc, final GDSII runs
+results/     # Verified metrics summary (summary.json)
+```

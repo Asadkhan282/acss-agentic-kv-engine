@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+hw/dv/sim_build/
+hw/dv/results.xml
+hw/dv/*.vcd
+hw/dv/*.fst
+hw/openlane/runs/
+.DS_Store
