@@ -1,5 +1,7 @@
 # acss-agentic-kv-engine
 
+[docs/kv_top_sky130.png]
+
 Full-stack open-source engineering repo addressing three bottlenecks in **agentic AI inference & long-context scaling**:
 
 1. **Capacity + Bandwidth Wall** — Paged KV-cache manager with prefix sharing and HBM-hot / CPU-cold LRU tiering.
