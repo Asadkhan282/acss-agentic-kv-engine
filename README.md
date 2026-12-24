@@ -115,3 +115,10 @@ hw/dv/       # Cocotb 1.9.2 + Verilator 5.020 testbench
 hw/openlane/ # OpenLane 2 SKY130A config.json, constraints.sdc, final GDSII runs
 results/     # Verified metrics summary (summary.json)
 ```
+
+### v4 — Qwen2.5-7B-Instruct Streaming Eval (Kaggle T4x2)
+| Config | PPL | NIAH | ToolJSON | ms/tok | out/grp | HW | SW |
+|---|---|---|---|---|---|---|---|
+| fp16_baseline_7b | 2.3160 | 5/6 | 1.000 | 64.9 | 0.0000 | 1.000x | 1.000x |
+| naive_fp4_Kch_Vtok_7b | 2.5084 | 0/6 | 1.000 | 66.0 | 0.0000 | 3.556x | 3.556x |
+| kv4_out32_Kch_Vtok_r4.0_mean0_7b | 2.3810 | 6/6 | 1.000 | 66.2 | 0.5704 | 2.667x | 3.206x |

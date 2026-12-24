@@ -318,5 +318,41 @@
         "speedup_12p5": 25.37
       }
     ]
+  },
+  "v4_qwen7b_eval": {
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "gpu": "NVIDIA Tesla T4 x2 (sm_75)",
+    "results": [
+      {
+        "config": "fp16_baseline_7b",
+        "ppl": 2.316,
+        "niah": "5/6",
+        "tool_json": 1.0,
+        "ms_per_tok": 64.9,
+        "out_per_grp": 0.0,
+        "hw_comp": 1.0,
+        "sw_comp": 1.0
+      },
+      {
+        "config": "naive_fp4_Kch_Vtok_7b",
+        "ppl": 2.5084,
+        "niah": "0/6",
+        "tool_json": 1.0,
+        "ms_per_tok": 66.0,
+        "out_per_grp": 0.0,
+        "hw_comp": 3.556,
+        "sw_comp": 3.556
+      },
+      {
+        "config": "kv4_out32_Kch_Vtok_r4.0_mean0_7b",
+        "ppl": 2.381,
+        "niah": "6/6",
+        "tool_json": 1.0,
+        "ms_per_tok": 66.2,
+        "out_per_grp": 0.5704,
+        "hw_comp": 2.667,
+        "sw_comp": 3.206
+      }
+    ]
   }
 }
