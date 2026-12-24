@@ -275,5 +275,48 @@
         "speedup_12p5": 2.65
       }
     ]
+  },
+  "v3p1_splitk_fused_kv4_decode": {
+    "gpu": "NVIDIA Tesla T4 (sm_75)",
+    "max_abs_err_vs_kv4_ref": 6.1e-05,
+    "shape": "B=1, H_Q=12, H_KV=2, D=128, BLOCK_N=64, SPLIT_K=32",
+    "results": [
+      {
+        "n_ctx": 4096,
+        "fp16_ms": 1.016,
+        "kv4_100_ms": 0.478,
+        "speedup_100": 2.12,
+        "kv4_50_ms": 0.247,
+        "speedup_50": 4.11,
+        "kv4_25_ms": 0.238,
+        "speedup_25": 4.27,
+        "kv4_12p5_ms": 0.191,
+        "speedup_12p5": 5.33
+      },
+      {
+        "n_ctx": 8192,
+        "fp16_ms": 2.086,
+        "kv4_100_ms": 0.936,
+        "speedup_100": 2.23,
+        "kv4_50_ms": 0.477,
+        "speedup_50": 4.37,
+        "kv4_25_ms": 0.249,
+        "speedup_25": 8.38,
+        "kv4_12p5_ms": 0.235,
+        "speedup_12p5": 8.86
+      },
+      {
+        "n_ctx": 16384,
+        "fp16_ms": 3.34,
+        "kv4_100_ms": 1.075,
+        "speedup_100": 3.11,
+        "kv4_50_ms": 0.519,
+        "speedup_50": 6.43,
+        "kv4_25_ms": 0.262,
+        "speedup_25": 12.73,
+        "kv4_12p5_ms": 0.132,
+        "speedup_12p5": 25.37
+      }
+    ]
   }
 }

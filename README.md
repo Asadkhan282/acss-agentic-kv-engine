@@ -92,6 +92,16 @@ Actual packed 24 B/group GPU storage (`16B` nibbles + `2B` FP16 scale + `6B` out
 - **Steady-state Triton unpack (28L, `N_CTX=4096`):** **`8.45 ms`** (`0.30 ms/layer`, `0.4401` out/grp).
 - **End-to-end NIAH:** `fp16_baseline` `5/6` (`61.4 ms/tok`, `21.45 MB`) vs `triton_packed_kv4_out32` **`5/6`** (`74.6 ms/tok`, **`8.48 MB`**, **`2.529×`** real reduction).
 
+
+### v3.1 — Fused Flash-Decoding (Split-K) `KV4-Outlier-32` Sparse Kernel (Tesla T4 `sm_75`)
+Unpacks packed 24 B/group KV4 directly in registers across `H_Q × SPLIT_K = 12 × 32 = 384` blocks (`max_abs_err = 0.000061` vs exact KV4 reference; never materializes FP16 KV in HBM):
+
+| `N_CTX` | `FP16` dense | `KV4` 100% dense | `KV4` 50% active | `KV4` 25% active | `KV4` 12.5% active |
+|---|---|---|---|---|---|
+| `4096` | `1.016 ms` | **`0.478 ms` (`2.12×`)** | **`0.247 ms` (`4.11×`)** | **`0.238 ms` (`4.27×`)** | **`0.191 ms` (`5.33×`)** |
+| `8192` | `2.086 ms` | **`0.936 ms` (`2.23×`)** | **`0.477 ms` (`4.37×`)** | **`0.249 ms` (`8.38×`)** | **`0.235 ms` (`8.86×`)** |
+| `16384` | `3.340 ms` | **`1.075 ms` (`3.11×`)** | **`0.519 ms` (`6.43×`)** | **`0.262 ms` (`12.73×`)** | **`0.132 ms` (`25.37×`)** |
+
 ## Repository Structure
 
 ```text
